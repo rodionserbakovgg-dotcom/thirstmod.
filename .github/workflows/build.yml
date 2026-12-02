@@ -1,0 +1,37 @@
+name: Build mod
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+      - name: Download Forge MDK and build
+        run: |
+          curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-mdk.zip
+          mkdir mdk && unzip -q mdk.zip -d mdk
+          rm -rf mdk/src
+          cp -r src mdk/src
+          cd mdk
+          sed -i "s/^group = .*/group = 'com.example.thirstmod'/; s/^archivesBaseName = .*/archivesBaseName = 'thirstmod'/" build.gradle
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thirstmod-jar
+          path: mdk/build/libs/*.jar
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Thirst Mod build ${{ github.run_number }}
+          files: mdk/build/libs/thirstmod-*.jar
