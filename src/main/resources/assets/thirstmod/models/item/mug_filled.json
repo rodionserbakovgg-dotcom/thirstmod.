@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "thirstmod:item/mug",
+    "layer1": "thirstmod:item/mug_liquid"
+  }
+}

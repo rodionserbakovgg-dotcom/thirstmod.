@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "thirstmod:item/large_flask",
+    "layer1": "thirstmod:item/large_flask_liquid"
+  }
+}

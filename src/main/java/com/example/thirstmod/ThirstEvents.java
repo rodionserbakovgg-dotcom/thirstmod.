@@ -19,8 +19,6 @@ import net.minecraft.util.math.RayTraceContext;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -49,7 +47,9 @@ public class ThirstEvents {
         float rate = BASE_RATE;
         if (player.isSprinting()) rate *= 4F;
         else if (player.isSwimming()) rate *= 2F;
-        if (isHot(player)) rate *= 2F;
+        rate *= BiomeThirst.multiplier(player);
+        EffectInstance thirstFx = player.getEffect(ModEffects.THIRST.get());
+        if (thirstFx != null) rate *= 3F + thirstFx.getAmplifier();
         ThirstData.addExhaustion(player, (float) (rate * ThirstConfig.DRAIN_MULTIPLIER.get()));
 
         float exh = ThirstData.getExhaustion(player);
@@ -84,14 +84,6 @@ public class ThirstEvents {
         }
     }
 
-    private static boolean isHot(PlayerEntity p) {
-        if (p.isInWater()) return false;
-        if (p.level.dimension() == World.NETHER) return true;
-        BlockPos pos = p.blockPosition();
-        Biome biome = p.level.getBiome(pos);
-        return biome.getTemperature(pos) >= 1.0F;
-    }
-
     // ---- Доп. истощение от действий ----
 
     @SubscribeEvent
@@ -121,8 +113,12 @@ public class ThirstEvents {
         int restore = 0;
 
         if (item == Items.POTION) {
-            restore = PotionUtils.getPotion(stack) == Potions.WATER
-                    ? ThirstConfig.WATER_BOTTLE_RESTORE.get() : 3;
+            if (PotionUtils.getPotion(stack) == Potions.WATER) {
+                restore = ThirstConfig.WATER_BOTTLE_RESTORE.get();
+                DrinkType.rollDirtyWater(player);
+            } else {
+                restore = 3;
+            }
         } else if (item == Items.MILK_BUCKET) {
             restore = 4;
         } else if (item == Items.HONEY_BOTTLE) {
@@ -163,6 +159,7 @@ public class ThirstEvents {
 
         ThirstData.setLastDrink(player, now);
         ThirstData.add(player, ThirstConfig.WATER_SOURCE_RESTORE.get());
+        DrinkType.rollDirtyWater(player);
         player.level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_DRINK,
                 SoundCategory.PLAYERS, 0.8F, 1.0F);
         player.swing(Hand.MAIN_HAND, true);

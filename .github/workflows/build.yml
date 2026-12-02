@@ -1,6 +1,7 @@
 name: Build mod
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +17,9 @@ jobs:
           distribution: temurin
           java-version: 8
       - name: Download Forge MDK and build
+        shell: bash
         run: |
+          set -o pipefail
           curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-mdk.zip
           mkdir mdk && unzip -q mdk.zip -d mdk
           rm -rf mdk/src
@@ -24,7 +27,20 @@ jobs:
           cd mdk
           sed -i "s/^group = .*/group = 'com.example.thirstmod'/; s/^archivesBaseName = .*/archivesBaseName = 'thirstmod'/" build.gradle
           chmod +x gradlew
-          ./gradlew build --no-daemon
+          ./gradlew build --no-daemon 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+      - name: Save build log to branch
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/log
+          tail -n 400 build.log > /tmp/log/tail.log || echo "no log" > /tmp/log/tail.log
+          grep -nE "error:|warning: \[|FAILED|BUILD|What went wrong" build.log > /tmp/log/errors.log || true
+          cd /tmp/log
+          git init -q
+          git checkout -q -b buildlog
+          git add .
+          git -c user.name=ci -c user.email=ci@example.com commit -q -m "build log ${{ github.run_number }}"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" buildlog
       - uses: actions/upload-artifact@v4
         with:
           name: thirstmod-jar
