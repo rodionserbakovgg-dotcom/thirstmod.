@@ -1,0 +1,26 @@
+package com.example.thirstmod;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+public class ThirstConfig {
+    public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.DoubleValue DRAIN_MULTIPLIER;
+    public static final ForgeConfigSpec.IntValue WATER_BOTTLE_RESTORE;
+    public static final ForgeConfigSpec.IntValue WATER_SOURCE_RESTORE;
+    public static final ForgeConfigSpec.BooleanValue DAMAGE_ENABLED;
+
+    static {
+        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        b.push("thirst");
+        DRAIN_MULTIPLIER = b.comment("Множитель скорости жажды (1.0 = стандарт, 0 = жажда не растёт)")
+                .defineInRange("drainMultiplier", 1.0D, 0.0D, 20.0D);
+        WATER_BOTTLE_RESTORE = b.comment("Сколько единиц жажды (из 20) восстанавливает бутылка воды")
+                .defineInRange("waterBottleRestore", 6, 0, 20);
+        WATER_SOURCE_RESTORE = b.comment("Сколько единиц восстанавливает один глоток из водоёма (ПКМ пустой рукой)")
+                .defineInRange("waterSourceRestore", 2, 0, 20);
+        DAMAGE_ENABLED = b.comment("Наносить урон при нулевой жажде")
+                .define("damageEnabled", true);
+        b.pop();
+        SPEC = b.build();
+    }
+}
