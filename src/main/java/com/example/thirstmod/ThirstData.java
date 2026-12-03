@@ -65,6 +65,7 @@ public final class ThirstData {
     public static void reset(ServerPlayerEntity p) {
         setExhaustion(p, 0F);
         setDamageTimer(p, 0);
+        Intoxication.set(p, 0);
         p.getPersistentData().putInt(K_THIRST, MAX);
         sync(p);
     }

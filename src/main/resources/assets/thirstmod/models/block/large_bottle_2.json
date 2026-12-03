@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "thirstmod:block/bottle_glass",
-    "bglass": "thirstmod:block/bottle_glass",
-    "crate": "thirstmod:block/crate",
-    "cork": "thirstmod:block/cork",
-    "liquid": "thirstmod:block/liquid"
+    "particle": "minecraft:block/glass",
+    "bglass": "minecraft:block/glass",
+    "crate": "minecraft:block/oak_planks",
+    "cork": "minecraft:block/spruce_planks",
+    "liquid": "minecraft:block/water_still"
   },
   "elements": [
     {

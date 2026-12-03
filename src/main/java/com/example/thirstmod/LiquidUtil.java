@@ -8,9 +8,6 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
-import net.minecraft.util.Hand;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.SoundEvents;
 
 public final class LiquidUtil {
     private LiquidUtil() {}
@@ -54,13 +51,16 @@ public final class LiquidUtil {
 
     // ---- Бутылки воды ----
     public static DrinkType waterOf(ItemStack s) {
-        if (s.getItem() == ModItems.PURIFIED_WATER_BOTTLE.get()) return DrinkType.CLEAN_WATER;
-        if (s.getItem() == Items.POTION && PotionUtils.getPotion(s) == Potions.WATER) return DrinkType.DIRTY_WATER;
+        Item i = s.getItem();
+        if (i == ModItems.PURIFIED_WATER_BOTTLE.get()) return DrinkType.CLEAN_WATER;
+        if (i == ModItems.FILTERED_WATER_BOTTLE.get()) return DrinkType.POOR_WATER;
+        if (i == Items.POTION && PotionUtils.getPotion(s) == Potions.WATER) return DrinkType.DIRTY_WATER;
         return null;
     }
 
     public static ItemStack waterBottle(DrinkType d) {
         if (d == DrinkType.CLEAN_WATER) return new ItemStack(ModItems.PURIFIED_WATER_BOTTLE.get());
+        if (d == DrinkType.POOR_WATER) return new ItemStack(ModItems.FILTERED_WATER_BOTTLE.get());
         return PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
     }
 
@@ -70,8 +70,44 @@ public final class LiquidUtil {
                 || i == Items.WATER_BUCKET || waterOf(s) != null;
     }
 
+    /** Какая вода лежит в контейнере (бутылка/кружка/фляга), либо null. */
+    public static DrinkType waterContent(ItemStack s) {
+        DrinkType w = waterOf(s);
+        if (w != null) return w;
+        Item i = s.getItem();
+        if (i == ModItems.MUG.get()) {
+            DrinkType d = getDrink(s);
+            return d != null && d.isWater() ? d : null;
+        }
+        if (i instanceof FlaskItem) {
+            DrinkType d = getDrink(s);
+            return d != null && getSips(s) > 0 && d.isWater() ? d : null;
+        }
+        return null;
+    }
+
+    public static boolean isWaterContainer(ItemStack s) {
+        return waterContent(s) != null;
+    }
+
+    public static int waterUnits(ItemStack s) {
+        if (s.getItem() instanceof FlaskItem) return getSips(s);
+        return waterContent(s) != null ? 1 : 0;
+    }
+
+    /** Тот же контейнер, но с водой другого качества. */
+    public static ItemStack withWaterQuality(ItemStack s, DrinkType q) {
+        if (waterOf(s) != null) return waterBottle(q);
+        if (s.getItem() == ModItems.MUG.get()) return filledMug(q);
+        if (s.getItem() instanceof FlaskItem) {
+            ItemStack c = s.copy();
+            setContent(c, q, getSips(s));
+            return c;
+        }
+        return s;
+    }
+
     // ---- Обмен предметов в руке ----
-    /** Забирает 1 предмет из руки и возвращает то, что нужно положить в руку. */
     public static ItemStack exchange(ItemStack held, PlayerEntity p, ItemStack result) {
         held.shrink(1);
         if (held.isEmpty()) return result;
@@ -79,7 +115,6 @@ public final class LiquidUtil {
         return held;
     }
 
-    /** Для finishUsingItem: вернуть пустую тару. */
     public static ItemStack returnEmpty(ItemStack stack, LivingEntity e, ItemStack empty) {
         if (e instanceof PlayerEntity && ((PlayerEntity) e).isCreative()) return stack;
         stack.shrink(1);
@@ -91,75 +126,65 @@ public final class LiquidUtil {
         return stack;
     }
 
-    // ---- Универсальное взаимодействие предмета в руке с ёмкостью ----
-    public static boolean interactTank(ITank tank, PlayerEntity player, Hand hand) {
-        ItemStack held = player.getItemInHand(hand);
-        Item item = held.getItem();
-        boolean done = false;
-
+    // ---- Слоты ёмкостей ----
+    /**
+     * Переливает содержимое контейнера в ёмкость.
+     * Возвращает стек, который нужно положить в слот (может быть тот же изменённый), либо null если ничего не произошло.
+     */
+    public static ItemStack pourStack(ITank tank, ItemStack s) {
+        Item item = s.getItem();
         if (item == ModItems.MUG.get()) {
-            DrinkType md = getDrink(held);
-            if (md != null) {
-                if (tank.canAccept(md) && tank.fill(md, 1) == 1) {
-                    player.setItemInHand(hand, exchange(held, player, new ItemStack(ModItems.MUG.get())));
-                    done = true;
-                }
-            } else if (tank.getUnits() > 0) {
-                DrinkType td = tank.getDrink();
-                if (td != null && tank.drain(1) == 1) {
-                    player.setItemInHand(hand, exchange(held, player, filledMug(td)));
-                    done = true;
-                }
-            }
-        } else if (item instanceof FlaskItem) {
-            done = interactFlask(tank, player, held, ((FlaskItem) item).getCapacity());
-        } else if (item == Items.GLASS_BOTTLE) {
-            DrinkType td = tank.getDrink();
-            if (td != null && td.isWater() && tank.getUnits() > 0 && tank.drain(1) == 1) {
-                player.setItemInHand(hand, exchange(held, player, waterBottle(td)));
-                done = true;
-            }
-        } else if (item == Items.WATER_BUCKET) {
+            DrinkType md = getDrink(s);
+            if (md != null && tank.canAccept(md) && tank.fill(md, 1) == 1) return new ItemStack(ModItems.MUG.get());
+            return null;
+        }
+        if (item instanceof FlaskItem) {
+            DrinkType fd = getDrink(s);
+            int sips = getSips(s);
+            if (fd == null || sips <= 0 || !tank.canAccept(fd)) return null;
+            int amt = Math.min(sips, tank.getFree());
+            if (amt <= 0) return null;
+            int acc = tank.fill(fd, amt);
+            if (acc <= 0) return null;
+            setSips(s, sips - acc);
+            return s;
+        }
+        if (item == Items.WATER_BUCKET) {
             if (tank.getFree() >= tank.getCapacity() && tank.canAccept(DrinkType.DIRTY_WATER)
                     && tank.fill(DrinkType.DIRTY_WATER, tank.getCapacity()) > 0) {
-                if (!player.isCreative()) player.setItemInHand(hand, new ItemStack(Items.BUCKET));
-                done = true;
+                return new ItemStack(Items.BUCKET);
             }
-        } else {
-            DrinkType wb = waterOf(held);
-            if (wb != null && tank.canAccept(wb) && tank.fill(wb, 1) == 1) {
-                player.setItemInHand(hand, exchange(held, player, new ItemStack(Items.GLASS_BOTTLE)));
-                done = true;
-            }
+            return null;
         }
-
-        if (done) {
-            player.level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundCategory.PLAYERS, 1.0F, 1.0F);
-        }
-        return done;
+        DrinkType wb = waterOf(s);
+        if (wb != null && tank.canAccept(wb) && tank.fill(wb, 1) == 1) return new ItemStack(Items.GLASS_BOTTLE);
+        return null;
     }
 
-    /** Фляга: обычный клик - набрать из ёмкости, Shift+клик - перелить во флягу обратно. */
-    private static boolean interactFlask(ITank tank, PlayerEntity player, ItemStack held, int cap) {
-        DrinkType fd = getDrink(held);
-        int sips = fd == null ? 0 : getSips(held);
-        if (player.isShiftKeyDown()) {
-            if (fd == null || sips <= 0 || !tank.canAccept(fd)) return false;
-            int amt = Math.min(sips, tank.getFree());
-            if (amt <= 0) return false;
-            int acc = tank.fill(fd, amt);
-            if (acc <= 0) return false;
-            setSips(held, sips - acc);
-            return true;
-        }
+    /** Набирает напиток из ёмкости в пустой контейнер. Возвращает стек для слота или null. */
+    public static ItemStack fillStack(ITank tank, ItemStack s) {
         DrinkType td = tank.getDrink();
-        if (td == null || tank.getUnits() <= 0) return false;
-        if (sips > 0 && fd != td) return false;
-        int amt = Math.min(tank.getUnits(), cap - sips);
-        if (amt <= 0) return false;
-        int got = tank.drain(amt);
-        if (got <= 0) return false;
-        setContent(held, td, sips + got);
-        return true;
+        if (td == null || tank.getUnits() <= 0) return null;
+        Item item = s.getItem();
+        if (item == ModItems.MUG.get()) {
+            if (getDrink(s) == null && tank.drain(1) == 1) return filledMug(td);
+            return null;
+        }
+        if (item instanceof FlaskItem) {
+            int cap = ((FlaskItem) item).getCapacity();
+            DrinkType fd = getDrink(s);
+            int sips = fd == null ? 0 : getSips(s);
+            if (sips > 0 && fd != td) return null;
+            int amt = Math.min(tank.getUnits(), cap - sips);
+            if (amt <= 0) return null;
+            int got = tank.drain(amt);
+            if (got <= 0) return null;
+            setContent(s, td, sips + got);
+            return s;
+        }
+        if (item == Items.GLASS_BOTTLE && td.isWater()) {
+            if (tank.drain(1) == 1) return waterBottle(td);
+        }
+        return null;
     }
 }

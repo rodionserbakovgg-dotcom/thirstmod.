@@ -41,6 +41,8 @@ public class ThirstEvents {
         ServerPlayerEntity player = (ServerPlayerEntity) event.player;
         if (player.isCreative() || player.isSpectator() || !player.isAlive()) return;
 
+        Intoxication.tick(player);
+
         Difficulty difficulty = player.level.getDifficulty();
 
         // 1) Накопление истощения
@@ -70,12 +72,12 @@ public class ThirstEvents {
 
         if (thirst <= 0 && ThirstConfig.DAMAGE_ENABLED.get()) {
             int t = ThirstData.getDamageTimer(player) + 1;
-            if (t >= 80) {
+            if (t >= 60) {
                 t = 0;
                 float hp = player.getHealth();
                 if (difficulty != Difficulty.PEACEFUL
                         && (hp > 10.0F || difficulty == Difficulty.HARD || (difficulty == Difficulty.NORMAL && hp > 1.0F))) {
-                    player.hurt(ThirstDamageSource.INSTANCE, 1.0F);
+                    player.hurt(ThirstDamageSource.INSTANCE, ThirstConfig.THIRST_DAMAGE.get().floatValue());
                 }
             }
             ThirstData.setDamageTimer(player, t);

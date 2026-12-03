@@ -5,24 +5,22 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.HorizontalBlock;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.inventory.container.INamedContainerProvider;
 import net.minecraft.item.BlockItemUseContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.state.BooleanProperty;
 import net.minecraft.state.StateContainer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ActionResultType;
 import net.minecraft.util.Direction;
 import net.minecraft.util.Hand;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockRayTraceResult;
 import net.minecraft.util.math.shapes.ISelectionContext;
 import net.minecraft.util.math.shapes.VoxelShape;
-import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.world.IBlockReader;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.network.NetworkHooks;
 
 import javax.annotation.Nullable;
 
@@ -63,28 +61,22 @@ public class PurifierBlock extends HorizontalBlock {
     }
 
     @Override
-    public ActionResultType use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockRayTraceResult hit) {
-        ItemStack held = player.getItemInHand(hand);
-        boolean charcoal = held.getItem() == Items.CHARCOAL;
-        if (!held.isEmpty() && !charcoal && !LiquidUtil.isContainerItem(held)) return ActionResultType.PASS;
-        if (world.isClientSide) return ActionResultType.SUCCESS;
-        TileEntity te = world.getBlockEntity(pos);
-        if (!(te instanceof PurifierTile)) return ActionResultType.PASS;
-        PurifierTile tile = (PurifierTile) te;
-
-        if (charcoal) {
-            if (tile.addFilter()) {
-                held.shrink(1);
-                world.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                player.displayClientMessage(new TranslationTextComponent("message.thirstmod.filter_added",
-                        tile.getFilter(), PurifierTile.MAX_FILTER), true);
-            } else {
-                player.displayClientMessage(new TranslationTextComponent("message.thirstmod.filter_full"), true);
-            }
-            return ActionResultType.SUCCESS;
+    public void onRemove(BlockState state, World world, BlockPos pos, BlockState newState, boolean moving) {
+        if (!state.is(newState.getBlock())) {
+            TileEntity te = world.getBlockEntity(pos);
+            if (te instanceof PurifierTile) ((PurifierTile) te).dropContents();
         }
-        if (!held.isEmpty() && LiquidUtil.interactTank(tile, player, hand)) return ActionResultType.SUCCESS;
-        player.displayClientMessage(tile.statusMessage(), true);
-        return ActionResultType.SUCCESS;
+        super.onRemove(state, world, pos, newState, moving);
+    }
+
+    @Override
+    public ActionResultType use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockRayTraceResult hit) {
+        if (!world.isClientSide && player instanceof ServerPlayerEntity) {
+            TileEntity te = world.getBlockEntity(pos);
+            if (te instanceof INamedContainerProvider) {
+                NetworkHooks.openGui((ServerPlayerEntity) player, (INamedContainerProvider) te, pos);
+            }
+        }
+        return ActionResultType.sidedSuccess(world.isClientSide);
     }
 }

@@ -2,22 +2,20 @@ package com.example.thirstmod;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.network.play.server.SUpdateTileEntityPacket;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
 
-import javax.annotation.Nullable;
-
-public class LargeBottleTile extends TileEntity implements ITank, ITinted {
+public class LargeBottleTile extends TankTileBase {
     public static final int CAPACITY = 8;
 
     private DrinkType drink;
     private int units;
 
     public LargeBottleTile() {
-        super(ModTiles.LARGE_BOTTLE.get());
+        super(ModTiles.LARGE_BOTTLE.get(), 2);
     }
+
+    @Override public int getMode() { return 0; }
+    @Override public DrinkType displayDrink() { return units > 0 ? drink : null; }
+    @Override public int displayUnits() { return units; }
 
     @Override public DrinkType getDrink() { return units > 0 ? drink : null; }
     @Override public int getUnits() { return units; }
@@ -35,7 +33,7 @@ public class LargeBottleTile extends TileEntity implements ITank, ITinted {
         int acc = Math.min(getFree(), amount);
         if (acc <= 0 || !canAccept(d)) return 0;
         if (units == 0 || drink == null) drink = d;
-        else if (drink != d) drink = DrinkType.DIRTY_WATER;
+        else if (drink != d) drink = DrinkType.mixWater(drink, d);
         units += acc;
         changed();
         return acc;
@@ -54,12 +52,6 @@ public class LargeBottleTile extends TileEntity implements ITank, ITinted {
     @Override
     public int getLiquidColor() {
         return drink == null ? 0xFFFFFF : drink.color;
-    }
-
-    public ITextComponent statusMessage() {
-        if (units <= 0 || drink == null) return new TranslationTextComponent("message.thirstmod.tank_empty");
-        return new TranslationTextComponent("message.thirstmod.tank",
-                new TranslationTextComponent(drink.translationKey()), units, CAPACITY);
     }
 
     /** Синхронизировать состояние блока (уровень жидкости) и клиента. */
@@ -90,11 +82,5 @@ public class LargeBottleTile extends TileEntity implements ITank, ITinted {
         super.load(state, tag);
         drink = tag.contains("Drink") ? DrinkType.byId(tag.getString("Drink")) : null;
         units = drink == null ? 0 : tag.getInt("Units");
-    }
-
-    @Nullable
-    @Override
-    public SUpdateTileEntityPacket getUpdatePacket() {
-        return new SUpdateTileEntityPacket(worldPosition, 1, getUpdateTag());
     }
 }

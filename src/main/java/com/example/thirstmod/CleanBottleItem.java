@@ -11,10 +11,17 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 
-/** Бутылка очищенной воды: восстанавливает больше жажды и не отравляет. */
+/** Бутылка очищенной (или слабо очищенной) воды. Внешний вид - ванильная бутылка с другим цветом жидкости. */
 public class CleanBottleItem extends Item {
-    public CleanBottleItem(Properties props) {
+    private final DrinkType type;
+
+    public CleanBottleItem(Properties props, DrinkType type) {
         super(props);
+        this.type = type;
+    }
+
+    public DrinkType getType() {
+        return type;
     }
 
     @Override
@@ -36,7 +43,7 @@ public class CleanBottleItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, World world, LivingEntity entity) {
         if (entity instanceof ServerPlayerEntity) {
-            DrinkType.CLEAN_WATER.applyTo((ServerPlayerEntity) entity);
+            type.applyTo((ServerPlayerEntity) entity);
         }
         return LiquidUtil.returnEmpty(stack, entity, new ItemStack(Items.GLASS_BOTTLE));
     }

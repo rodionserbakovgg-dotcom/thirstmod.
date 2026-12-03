@@ -5,9 +5,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.HorizontalBlock;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.inventory.container.INamedContainerProvider;
 import net.minecraft.item.BlockItemUseContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.state.BooleanProperty;
 import net.minecraft.state.StateContainer;
 import net.minecraft.tileentity.TileEntity;
@@ -20,25 +20,27 @@ import net.minecraft.util.math.shapes.ISelectionContext;
 import net.minecraft.util.math.shapes.VoxelShape;
 import net.minecraft.world.IBlockReader;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.network.NetworkHooks;
 
 import javax.annotation.Nullable;
 
-/** Котёл для напитков (barrel=false) и бочка для брожения (barrel=true). */
+/** Котёл, бочка и соковыжималка. ПКМ открывает меню. */
 public class StationBlock extends HorizontalBlock {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     private static final VoxelShape KETTLE_SHAPE = Block.box(2, 0, 2, 14, 13, 14);
     private static final VoxelShape BARREL_SHAPE = Block.box(1.75, 0, 2.75, 14.25, 14, 13.25);
+    private static final VoxelShape JUICER_SHAPE = Block.box(2, 0, 2, 14, 16, 14);
 
-    private final boolean barrel;
+    private final StationMode mode;
 
-    public StationBlock(AbstractBlock.Properties props, boolean barrel) {
+    public StationBlock(AbstractBlock.Properties props, StationMode mode) {
         super(props);
-        this.barrel = barrel;
+        this.mode = mode;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false));
     }
 
-    public boolean isBarrel() {
-        return barrel;
+    public StationMode getMode() {
+        return mode;
     }
 
     @Override
@@ -54,7 +56,11 @@ public class StationBlock extends HorizontalBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, IBlockReader world, BlockPos pos, ISelectionContext ctx) {
-        return barrel ? BARREL_SHAPE : KETTLE_SHAPE;
+        switch (mode) {
+            case BARREL: return BARREL_SHAPE;
+            case JUICER: return JUICER_SHAPE;
+            default: return KETTLE_SHAPE;
+        }
     }
 
     @Override
@@ -69,26 +75,22 @@ public class StationBlock extends HorizontalBlock {
     }
 
     @Override
-    public ActionResultType use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockRayTraceResult hit) {
-        ItemStack held = player.getItemInHand(hand);
-        boolean ingredient = StationTile.recipeFor(held, barrel) != null;
-        if (!held.isEmpty() && !ingredient && !LiquidUtil.isContainerItem(held)) return ActionResultType.PASS;
-        if (world.isClientSide) return ActionResultType.SUCCESS;
-        TileEntity te = world.getBlockEntity(pos);
-        if (!(te instanceof StationTile)) return ActionResultType.PASS;
-        StationTile tile = (StationTile) te;
-
-        if (ingredient) {
-            boolean honey = held.getItem() == Items.HONEY_BOTTLE;
-            if (tile.startRecipe(held) != null) {
-                if (honey) player.setItemInHand(hand, LiquidUtil.exchange(held, player, new ItemStack(Items.GLASS_BOTTLE)));
-                else held.shrink(1);
-                return ActionResultType.SUCCESS;
-            }
-        } else if (!held.isEmpty() && LiquidUtil.interactTank(tile, player, hand)) {
-            return ActionResultType.SUCCESS;
+    public void onRemove(BlockState state, World world, BlockPos pos, BlockState newState, boolean moving) {
+        if (!state.is(newState.getBlock())) {
+            TileEntity te = world.getBlockEntity(pos);
+            if (te instanceof TankTileBase) ((TankTileBase) te).dropContents();
         }
-        player.displayClientMessage(tile.statusMessage(), true);
-        return ActionResultType.SUCCESS;
+        super.onRemove(state, world, pos, newState, moving);
+    }
+
+    @Override
+    public ActionResultType use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockRayTraceResult hit) {
+        if (!world.isClientSide && player instanceof ServerPlayerEntity) {
+            TileEntity te = world.getBlockEntity(pos);
+            if (te instanceof INamedContainerProvider) {
+                NetworkHooks.openGui((ServerPlayerEntity) player, (INamedContainerProvider) te, pos);
+            }
+        }
+        return ActionResultType.sidedSuccess(world.isClientSide);
     }
 }

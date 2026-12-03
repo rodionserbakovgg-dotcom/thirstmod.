@@ -1,5 +1,6 @@
 package com.example.thirstmod;
 
+import net.minecraft.client.gui.ScreenManager;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.RenderTypeLookup;
 import net.minecraft.item.ItemModelsProperties;
@@ -12,15 +13,19 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
-/** Регистрация клиентской части: прозрачность блоков, оттенки жидкостей, варианты моделей. */
+/** Регистрация клиентской части: экраны меню, прозрачность блоков, оттенки жидкостей, варианты моделей. */
 @Mod.EventBusSubscriber(modid = ThirstMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientSetup {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            ScreenManager.register(ModContainers.TANK.get(), TankScreen::new);
+            ScreenManager.register(ModContainers.PURIFIER.get(), PurifierScreen::new);
+
             RenderTypeLookup.setRenderLayer(ModBlocks.PURIFIER.get(), RenderType.translucent());
             RenderTypeLookup.setRenderLayer(ModBlocks.KETTLE.get(), RenderType.translucent());
+            RenderTypeLookup.setRenderLayer(ModBlocks.JUICER.get(), RenderType.translucent());
             RenderTypeLookup.setRenderLayer(ModBlocks.LARGE_BOTTLE.get(), RenderType.translucent());
 
             ResourceLocation filled = new ResourceLocation(ThirstMod.MODID, "filled");
@@ -37,13 +42,17 @@ public class ClientSetup {
 
     @SubscribeEvent
     public static void onBlockColors(ColorHandlerEvent.Block event) {
+        // жидкость в бутыли / котле / соковыжималке красится в цвет напитка
         event.getBlockColors().register((state, world, pos, tint) -> {
             if (tint == 0 && world != null && pos != null) {
                 TileEntity te = world.getBlockEntity(pos);
                 if (te instanceof ITinted) return ((ITinted) te).getLiquidColor();
             }
             return 0xFFFFFF;
-        }, ModBlocks.LARGE_BOTTLE.get(), ModBlocks.KETTLE.get());
+        }, ModBlocks.LARGE_BOTTLE.get(), ModBlocks.KETTLE.get(), ModBlocks.JUICER.get());
+
+        // вода в очистителе - ванильный цвет воды
+        event.getBlockColors().register((state, world, pos, tint) -> 0x3F76E4, ModBlocks.PURIFIER.get());
     }
 
     @SubscribeEvent
@@ -56,6 +65,12 @@ public class ClientSetup {
             }
             return 0xFFFFFF;
         }, ModItems.MUG.get(), ModItems.FLASK.get(), ModItems.LARGE_FLASK.get());
+
+        // ванильная бутылка: слой 0 - жидкость нужного цвета
+        event.getItemColors().register((stack, tint) -> tint == 0 ? DrinkType.CLEAN_WATER.color : 0xFFFFFF,
+                ModItems.PURIFIED_WATER_BOTTLE.get());
+        event.getItemColors().register((stack, tint) -> tint == 0 ? DrinkType.POOR_WATER.color : 0xFFFFFF,
+                ModItems.FILTERED_WATER_BOTTLE.get());
 
         // большая бутыль: цвет из сохранённого содержимого
         event.getItemColors().register((stack, tint) -> {

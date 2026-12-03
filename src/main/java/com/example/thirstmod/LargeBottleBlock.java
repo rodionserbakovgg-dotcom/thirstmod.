@@ -5,6 +5,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.inventory.container.INamedContainerProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.state.IntegerProperty;
 import net.minecraft.state.StateContainer;
@@ -18,10 +20,11 @@ import net.minecraft.util.math.shapes.VoxelShape;
 import net.minecraft.util.math.shapes.VoxelShapes;
 import net.minecraft.world.IBlockReader;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.network.NetworkHooks;
 
 import javax.annotation.Nullable;
 
-/** Большая бутыль: ставится на землю, из неё можно набирать напитки и воду. */
+/** Большая бутыль: ставится на землю, ПКМ открывает меню. */
 public class LargeBottleBlock extends Block {
     public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, 2);
     private static final VoxelShape SHAPE = VoxelShapes.or(
@@ -63,15 +66,22 @@ public class LargeBottleBlock extends Block {
     }
 
     @Override
+    public void onRemove(BlockState state, World world, BlockPos pos, BlockState newState, boolean moving) {
+        if (!state.is(newState.getBlock())) {
+            TileEntity te = world.getBlockEntity(pos);
+            if (te instanceof TankTileBase) ((TankTileBase) te).dropContents();
+        }
+        super.onRemove(state, world, pos, newState, moving);
+    }
+
+    @Override
     public ActionResultType use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockRayTraceResult hit) {
-        ItemStack held = player.getItemInHand(hand);
-        if (!held.isEmpty() && !LiquidUtil.isContainerItem(held)) return ActionResultType.PASS;
-        if (world.isClientSide) return ActionResultType.SUCCESS;
-        TileEntity te = world.getBlockEntity(pos);
-        if (!(te instanceof LargeBottleTile)) return ActionResultType.PASS;
-        LargeBottleTile tile = (LargeBottleTile) te;
-        if (!held.isEmpty() && LiquidUtil.interactTank(tile, player, hand)) return ActionResultType.SUCCESS;
-        player.displayClientMessage(tile.statusMessage(), true);
-        return ActionResultType.SUCCESS;
+        if (!world.isClientSide && player instanceof ServerPlayerEntity) {
+            TileEntity te = world.getBlockEntity(pos);
+            if (te instanceof INamedContainerProvider) {
+                NetworkHooks.openGui((ServerPlayerEntity) player, (INamedContainerProvider) te, pos);
+            }
+        }
+        return ActionResultType.sidedSuccess(world.isClientSide);
     }
 }

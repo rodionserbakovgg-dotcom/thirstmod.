@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "thirstmod:block/metal",
-    "metal": "thirstmod:block/metal",
-    "glass": "thirstmod:block/glass",
-    "charcoal": "thirstmod:block/charcoal",
-    "water": "thirstmod:block/water"
+    "particle": "minecraft:block/iron_block",
+    "metal": "minecraft:block/iron_block",
+    "glass": "minecraft:block/glass",
+    "charcoal": "minecraft:block/coal_block",
+    "water": "minecraft:block/water_still"
   },
   "elements": [
     {

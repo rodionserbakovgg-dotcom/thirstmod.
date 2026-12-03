@@ -17,7 +17,13 @@ public class ModItems {
     public static final RegistryObject<Item> FLASK = ITEMS.register("flask", () -> new FlaskItem(props().stacksTo(1), 4));
     public static final RegistryObject<Item> LARGE_FLASK = ITEMS.register("large_flask", () -> new FlaskItem(props().stacksTo(1), 8));
     public static final RegistryObject<Item> PURIFIED_WATER_BOTTLE = ITEMS.register("purified_water_bottle",
-            () -> new CleanBottleItem(props().stacksTo(16)));
+            () -> new CleanBottleItem(props().stacksTo(1), DrinkType.CLEAN_WATER));
+    public static final RegistryObject<Item> FILTERED_WATER_BOTTLE = ITEMS.register("filtered_water_bottle",
+            () -> new CleanBottleItem(props().stacksTo(1), DrinkType.POOR_WATER));
+    public static final RegistryObject<Item> FILTER_GOOD = ITEMS.register("filter_good",
+            () -> new FilterItem(props().durability(64), true));
+    public static final RegistryObject<Item> FILTER_POOR = ITEMS.register("filter_poor",
+            () -> new FilterItem(props().durability(24), false));
 
     public static final RegistryObject<Item> PURIFIER_ITEM = ITEMS.register("water_purifier",
             () -> new BlockItem(ModBlocks.PURIFIER.get(), props()));
@@ -25,6 +31,8 @@ public class ModItems {
             () -> new BlockItem(ModBlocks.KETTLE.get(), props()));
     public static final RegistryObject<Item> BARREL_ITEM = ITEMS.register("fermentation_barrel",
             () -> new BlockItem(ModBlocks.BARREL.get(), props()));
+    public static final RegistryObject<Item> JUICER_ITEM = ITEMS.register("juicer",
+            () -> new BlockItem(ModBlocks.JUICER.get(), props()));
     public static final RegistryObject<Item> LARGE_BOTTLE_ITEM = ITEMS.register("large_bottle",
             () -> new BlockItem(ModBlocks.LARGE_BOTTLE.get(), props().stacksTo(16)));
 }

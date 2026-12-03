@@ -21,6 +21,7 @@ public class ThirstMod {
         ModItems.ITEMS.register(bus);
         ModTiles.TILES.register(bus);
         ModEffects.EFFECTS.register(bus);
+        ModContainers.CONTAINERS.register(bus);
         PacketHandler.register();
         MinecraftForge.EVENT_BUS.register(new ThirstEvents());
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MinecraftForge.EVENT_BUS.register(new ClientEvents()));

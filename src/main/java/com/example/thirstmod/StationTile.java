@@ -5,29 +5,19 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.network.play.server.SUpdateTileEntityPacket;
 import net.minecraft.particles.ParticleTypes;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tileentity.ITickableTileEntity;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.text.IFormattableTextComponent;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.world.server.ServerWorld;
 
-import javax.annotation.Nullable;
-
-/** Котёл (варка на огне) и бочка (брожение). Одна логика, режим зависит от блока. */
-public class StationTile extends TileEntity implements ITickableTileEntity, ITank, ITinted {
+/** Котёл (на огне), бочка (брожение) и соковыжималка. Режим зависит от блока. */
+public class StationTile extends TankTileBase {
     public static final int CAPACITY = 4;
     private static final int BOIL_TICKS = 100;
 
     private int units;
-    private boolean dirty;
+    private DrinkType water;
     private DrinkType recipe;
     private int progress;
     private int total;
@@ -35,29 +25,20 @@ public class StationTile extends TileEntity implements ITickableTileEntity, ITan
     private boolean heated;
 
     public StationTile() {
-        super(ModTiles.STATION.get());
+        super(ModTiles.STATION.get(), 3);
     }
 
-    public boolean isBarrel() {
+    public StationMode getStationMode() {
         Block b = getBlockState().getBlock();
-        return b instanceof StationBlock && ((StationBlock) b).isBarrel();
+        return b instanceof StationBlock ? ((StationBlock) b).getMode() : StationMode.KETTLE;
     }
 
-    // ---------- рецепты ----------
-    public static DrinkType recipeFor(ItemStack s, boolean barrel) {
-        Item i = s.getItem();
-        if (barrel) {
-            if (i == Items.WHEAT) return DrinkType.BEER;
-            if (i == Items.APPLE) return DrinkType.CIDER;
-            if (i == Items.SWEET_BERRIES) return DrinkType.WINE;
-            if (i == Items.HONEY_BOTTLE) return DrinkType.MEAD;
-            if (i == Items.POTATO) return DrinkType.VODKA;
-        } else {
-            if (i == Items.APPLE) return DrinkType.APPLE_COMPOTE;
-            if (i == Items.SWEET_BERRIES) return DrinkType.BERRY_MORS;
-            if (i == Items.FERN || ItemTags.SMALL_FLOWERS.contains(i)) return DrinkType.HERBAL_TEA;
-        }
-        return null;
+    @Override public int getMode() { return getStationMode().id; }
+
+    @Override
+    protected boolean isSlotValid(int slot, ItemStack stack) {
+        if (slot < 2) return LiquidUtil.isContainerItem(stack);
+        return getStationMode().recipeFor(stack) != null;
     }
 
     private static boolean isHeatSource(BlockState s) {
@@ -68,27 +49,31 @@ public class StationTile extends TileEntity implements ITickableTileEntity, ITan
         return false;
     }
 
-    /** Кладёт ингредиент. Возвращает напиток, если рецепт запущен. */
-    public DrinkType startRecipe(ItemStack held) {
-        if (units <= 0 || recipe != null) return null;
-        boolean barrel = isBarrel();
-        DrinkType r = recipeFor(held, barrel);
-        if (r == null) return null;
-        int sec = barrel ? ThirstConfig.FERMENT_SECONDS.get() : ThirstConfig.KETTLE_SECONDS.get();
-        if (r == DrinkType.VODKA) sec = sec * 3 / 2;
-        recipe = r;
-        ready = false;
-        progress = 0;
-        total = sec * 20;
-        sync();
-        return r;
-    }
-
     public DrinkType currentDrink() {
         if (units <= 0) return null;
         if (recipe != null) return ready ? recipe : null;
-        return dirty ? DrinkType.DIRTY_WATER : DrinkType.CLEAN_WATER;
+        return water;
     }
+
+    // ---------- отображение ----------
+    @Override
+    public DrinkType displayDrink() {
+        if (units <= 0) return null;
+        return recipe != null ? recipe : water;
+    }
+
+    @Override public int displayUnits() { return units; }
+
+    @Override
+    public int getProgressPercent() {
+        if (recipe != null) return ready ? 100 : (total > 0 ? progress * 100 / total : 0);
+        if (getStationMode() == StationMode.KETTLE && water == DrinkType.DIRTY_WATER && progress > 0) {
+            return progress * 100 / BOIL_TICKS;
+        }
+        return 0;
+    }
+
+    @Override public boolean isHeated() { return heated; }
 
     // ---------- ITank ----------
     @Override public DrinkType getDrink() { return currentDrink(); }
@@ -102,8 +87,7 @@ public class StationTile extends TileEntity implements ITickableTileEntity, ITan
         if (!canAccept(d)) return 0;
         int acc = Math.min(amount, getFree());
         if (acc <= 0) return 0;
-        if (units == 0) dirty = d == DrinkType.DIRTY_WATER;
-        else if (d == DrinkType.DIRTY_WATER) dirty = true;
+        water = (units == 0 || water == null) ? d : DrinkType.mixWater(water, d);
         units += acc;
         progress = 0;
         sync();
@@ -119,7 +103,7 @@ public class StationTile extends TileEntity implements ITickableTileEntity, ITan
         if (units == 0) {
             recipe = null;
             ready = false;
-            dirty = false;
+            water = null;
             progress = 0;
             total = 0;
         }
@@ -129,58 +113,58 @@ public class StationTile extends TileEntity implements ITickableTileEntity, ITan
 
     @Override
     public int getLiquidColor() {
-        if (recipe != null) return recipe.color;
-        return (dirty ? DrinkType.DIRTY_WATER : DrinkType.CLEAN_WATER).color;
+        DrinkType d = displayDrink();
+        return d == null ? 0xFFFFFF : d.color;
     }
 
-    public ITextComponent statusMessage() {
-        if (units <= 0) return new TranslationTextComponent("message.thirstmod.station_empty");
-        boolean barrel = isBarrel();
-        if (recipe != null && !ready) {
-            int pct = total > 0 ? progress * 100 / total : 0;
-            IFormattableTextComponent c = new TranslationTextComponent("message.thirstmod.station_brewing",
-                    new TranslationTextComponent(recipe.translationKey()), pct);
-            if (!barrel && !heated) c.append(new TranslationTextComponent("message.thirstmod.needs_heat"));
-            return c;
-        }
-        DrinkType d = currentDrink();
-        IFormattableTextComponent c = new TranslationTextComponent("message.thirstmod.tank",
-                new TranslationTextComponent(d.translationKey()), units, CAPACITY);
-        if (!barrel && d == DrinkType.DIRTY_WATER && !heated) {
-            c.append(new TranslationTextComponent("message.thirstmod.needs_heat"));
-        }
-        return c;
-    }
-
-    // ---------- тик ----------
+    // ---------- работа ----------
     @Override
-    public void tick() {
-        if (level == null || level.isClientSide || units <= 0) return;
-        boolean barrel = isBarrel();
-        if (!barrel && level.getGameTime() % 10 == 0) {
-            heated = isHeatSource(level.getBlockState(worldPosition.below()));
+    protected void tickMachine() {
+        StationMode mode = getStationMode();
+        if (mode.needsHeat && level.getGameTime() % 10 == 0) {
+            boolean h = isHeatSource(level.getBlockState(worldPosition.below()));
+            if (h != heated) heated = h;
         }
-        boolean canRun = barrel || heated;
+        if (units <= 0) return;
 
+        // ингредиент из слота 2 запускает рецепт
+        if (recipe == null) {
+            ItemStack ing = inv.getStackInSlot(2);
+            if (!ing.isEmpty()) {
+                DrinkType r = mode.recipeFor(ing);
+                if (r != null) {
+                    boolean honey = ing.getItem() == Items.HONEY_BOTTLE;
+                    ing.shrink(1);
+                    inv.setStackInSlot(2, ing.isEmpty() ? ItemStack.EMPTY : ing);
+                    if (honey) Block.popResource(level, worldPosition.above(), new ItemStack(Items.GLASS_BOTTLE));
+                    recipe = r;
+                    ready = false;
+                    progress = 0;
+                    total = mode.seconds(r) * 20;
+                    sync();
+                }
+            }
+        }
+
+        boolean canRun = !mode.needsHeat || heated;
         if (recipe != null && !ready) {
             if (canRun) {
                 progress++;
                 if (progress >= total) {
                     ready = true;
-                    dirty = false;
                     sync();
                 }
             }
-        } else if (recipe == null && !barrel && dirty && canRun) {
+        } else if (recipe == null && mode == StationMode.KETTLE && water == DrinkType.DIRTY_WATER && canRun) {
             progress++;
             if (progress >= BOIL_TICKS) {
                 progress = 0;
-                dirty = false;
+                water = DrinkType.POOR_WATER; // кипячение убирает микробы, но не примеси
                 sync();
             }
         }
 
-        if (!barrel && canRun && level.getGameTime() % 15 == 0 && level instanceof ServerWorld) {
+        if (mode == StationMode.KETTLE && canRun && level.getGameTime() % 15 == 0 && level instanceof ServerWorld) {
             ((ServerWorld) level).sendParticles(ParticleTypes.CLOUD,
                     worldPosition.getX() + 0.5, worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5,
                     1, 0.1, 0.05, 0.1, 0.01);
@@ -203,7 +187,7 @@ public class StationTile extends TileEntity implements ITickableTileEntity, ITan
     public CompoundNBT save(CompoundNBT tag) {
         super.save(tag);
         tag.putInt("Units", units);
-        tag.putBoolean("Dirty", dirty);
+        if (water != null) tag.putString("Water", water.id);
         if (recipe != null) tag.putString("Recipe", recipe.id);
         tag.putInt("Progress", progress);
         tag.putInt("Total", total);
@@ -215,16 +199,10 @@ public class StationTile extends TileEntity implements ITickableTileEntity, ITan
     public void load(BlockState state, CompoundNBT tag) {
         super.load(state, tag);
         units = tag.getInt("Units");
-        dirty = tag.getBoolean("Dirty");
+        water = tag.contains("Water") ? DrinkType.byId(tag.getString("Water")) : null;
         recipe = tag.contains("Recipe") ? DrinkType.byId(tag.getString("Recipe")) : null;
         progress = tag.getInt("Progress");
         total = tag.getInt("Total");
         ready = tag.getBoolean("Ready");
-    }
-
-    @Nullable
-    @Override
-    public SUpdateTileEntityPacket getUpdatePacket() {
-        return new SUpdateTileEntityPacket(worldPosition, 1, getUpdateTag());
     }
 }
