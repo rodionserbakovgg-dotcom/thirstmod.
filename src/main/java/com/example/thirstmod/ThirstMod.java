@@ -24,6 +24,9 @@ public class ThirstMod {
         ModContainers.CONTAINERS.register(bus);
         PacketHandler.register();
         MinecraftForge.EVENT_BUS.register(new ThirstEvents());
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MinecraftForge.EVENT_BUS.register(new ClientEvents()));
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+            MinecraftForge.EVENT_BUS.register(new ClientEvents());
+            MinecraftForge.EVENT_BUS.register(new TooltipEvents());
+        });
     }
 }

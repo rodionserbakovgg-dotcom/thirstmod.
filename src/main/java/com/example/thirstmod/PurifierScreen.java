@@ -23,7 +23,8 @@ public class PurifierScreen extends ContainerScreen<PurifierContainer> {
         renderBackground(ms);
         super.render(ms, mx, my, pt);
         renderTooltip(ms, mx, my);
-        if (mx >= leftPos + 74 && mx < leftPos + 96 && my >= topPos + 43 && my < topPos + 58) {
+        if ((mx >= leftPos + 74 && mx < leftPos + 96 && my >= topPos + 43 && my < topPos + 58)
+                || (mx >= leftPos + 49 && mx < leftPos + 58 && my >= topPos + 46 && my < topPos + 55)) {
             renderTooltip(ms, new TranslationTextComponent("gui.thirstmod.progress", menu.getProgress()), mx, my);
         }
     }
@@ -35,6 +36,9 @@ public class PurifierScreen extends ContainerScreen<PurifierContainer> {
         blit(ms, leftPos, topPos, 0, 0, imageWidth, imageHeight);
         int w = 22 * menu.getProgress() / 100;
         if (w > 0) blit(ms, leftPos + 74, topPos + 43, 176, 0, w, 15);
+        // капля между входом и фильтром заполняется синим снизу вверх
+        int h = (int) Math.ceil(9 * menu.getProgress() / 100.0D);
+        if (h > 0) blit(ms, leftPos + 49, topPos + 46 + 9 - h, 176, 30 + 9 - h, 9, h);
     }
 
     private void label(MatrixStack ms, String key, int slotX, int y) {
@@ -46,8 +50,5 @@ public class PurifierScreen extends ContainerScreen<PurifierContainer> {
     protected void renderLabels(MatrixStack ms, int mx, int my) {
         font.draw(ms, title, 8.0F, 6.0F, 0x404040);
         font.draw(ms, new TranslationTextComponent("container.inventory"), 8.0F, 72.0F, 0x404040);
-        label(ms, "gui.thirstmod.input", 46, 18);
-        label(ms, "gui.thirstmod.filter", 46, 46);
-        label(ms, "gui.thirstmod.output", 116, 32);
     }
 }

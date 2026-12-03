@@ -1,6 +1,8 @@
 package com.example.thirstmod;
 
 import net.minecraft.item.BlockItem;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.item.Item;
 import net.minecraftforge.fml.RegistryObject;
 import net.minecraftforge.registries.DeferredRegister;
@@ -35,4 +37,19 @@ public class ModItems {
             () -> new BlockItem(ModBlocks.JUICER.get(), props()));
     public static final RegistryObject<Item> LARGE_BOTTLE_ITEM = ITEMS.register("large_bottle",
             () -> new BlockItem(ModBlocks.LARGE_BOTTLE.get(), props().stacksTo(16)));
+
+    /** Бутылка с напитком для каждого напитка (кроме воды - у неё свои бутылки). */
+    public static final Map<DrinkType, RegistryObject<Item>> BOTTLES = new EnumMap<>(DrinkType.class);
+
+    static {
+        for (DrinkType d : DrinkType.values()) {
+            if (d.isWater()) continue;
+            final DrinkType type = d;
+            BOTTLES.put(d, ITEMS.register("bottle_" + d.id, () -> new DrinkBottleItem(props().stacksTo(16), type)));
+        }
+    }
+
+    public static Item bottleOf(DrinkType d) {
+        return BOTTLES.get(d).get();
+    }
 }

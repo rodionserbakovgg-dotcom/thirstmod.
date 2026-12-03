@@ -30,6 +30,8 @@
   "tooltip.thirstmod.flask": "Содержимое: %1$s (%2$s/%3$s)",
   "tooltip.thirstmod.flask_empty": "Пусто. ПКМ по воде - набрать",
   "tooltip.thirstmod.alcohol": "Алкоголь",
+  "tooltip.thirstmod.thirst": "Жажда:",
+  "item.thirstmod.bottle_of": "Бутылка: %s",
   "tooltip.thirstmod.filter_good": "Даёт чистую воду",
   "tooltip.thirstmod.filter_poor": "Очищает слабо",
   "death.attack.thirst": "%1$s умер от жажды",

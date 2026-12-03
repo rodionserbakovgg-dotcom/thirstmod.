@@ -67,7 +67,7 @@ public final class LiquidUtil {
     public static boolean isContainerItem(ItemStack s) {
         Item i = s.getItem();
         return i == ModItems.MUG.get() || i instanceof FlaskItem || i == Items.GLASS_BOTTLE
-                || i == Items.WATER_BUCKET || waterOf(s) != null;
+                || i == Items.WATER_BUCKET || i instanceof DrinkBottleItem || waterOf(s) != null;
     }
 
     /** Какая вода лежит в контейнере (бутылка/кружка/фляга), либо null. */
@@ -156,6 +156,11 @@ public final class LiquidUtil {
             }
             return null;
         }
+        if (item instanceof DrinkBottleItem) {
+            DrinkType bd = ((DrinkBottleItem) item).getType();
+            if (tank.canAccept(bd) && tank.fill(bd, 1) == 1) return new ItemStack(Items.GLASS_BOTTLE);
+            return null;
+        }
         DrinkType wb = waterOf(s);
         if (wb != null && tank.canAccept(wb) && tank.fill(wb, 1) == 1) return new ItemStack(Items.GLASS_BOTTLE);
         return null;
@@ -182,8 +187,8 @@ public final class LiquidUtil {
             setContent(s, td, sips + got);
             return s;
         }
-        if (item == Items.GLASS_BOTTLE && td.isWater()) {
-            if (tank.drain(1) == 1) return waterBottle(td);
+        if (item == Items.GLASS_BOTTLE) {
+            if (tank.drain(1) == 1) return td.isWater() ? waterBottle(td) : new ItemStack(ModItems.bottleOf(td));
         }
         return null;
     }

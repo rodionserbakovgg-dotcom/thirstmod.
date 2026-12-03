@@ -30,6 +30,8 @@
   "tooltip.thirstmod.flask": "Contents: %1$s (%2$s/%3$s)",
   "tooltip.thirstmod.flask_empty": "Empty. Right-click water to fill",
   "tooltip.thirstmod.alcohol": "Alcoholic",
+  "tooltip.thirstmod.thirst": "Thirst:",
+  "item.thirstmod.bottle_of": "Bottle: %s",
   "tooltip.thirstmod.filter_good": "Produces clean water",
   "tooltip.thirstmod.filter_poor": "Filters poorly",
   "death.attack.thirst": "%1$s died of thirst",

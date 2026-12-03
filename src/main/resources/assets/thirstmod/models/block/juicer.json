@@ -21,22 +21,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#metal"
+          "texture": "#wood"
         },
         "east": {
-          "texture": "#metal"
+          "texture": "#wood"
         },
         "south": {
-          "texture": "#metal"
+          "texture": "#wood"
         },
         "west": {
-          "texture": "#metal"
+          "texture": "#wood"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#wood"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#wood"
         }
       }
     },
