@@ -8,6 +8,9 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
+import net.minecraft.util.Hand;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvents;
 
 public final class LiquidUtil {
     private LiquidUtil() {}
@@ -191,5 +194,33 @@ public final class LiquidUtil {
             if (tank.drain(1) == 1) return td.isWater() ? waterBottle(td) : new ItemStack(ModItems.bottleOf(td));
         }
         return null;
+    }
+
+    /**
+     * Взаимодействие предмета в руке с ёмкостью (большая бутыль, без меню).
+     * Налитая кружка/бутылка/ведро - наливает в ёмкость, пустая - набирает.
+     * Фляга: обычный клик - набрать, Shift+клик - перелить обратно.
+     */
+    public static boolean interactHand(ITank tank, PlayerEntity player, Hand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (held.isEmpty() || !isContainerItem(held)) return false;
+        ItemStack one = held.copy();
+        one.setCount(1);
+        ItemStack r;
+        if (held.getItem() instanceof FlaskItem) {
+            r = player.isShiftKeyDown() ? pourStack(tank, one) : fillStack(tank, one);
+        } else {
+            r = pourStack(tank, one);
+            if (r == null) r = fillStack(tank, one);
+        }
+        if (r == null) return false;
+        if (held.getCount() == 1) {
+            player.setItemInHand(hand, r);
+        } else {
+            held.shrink(1);
+            if (!player.inventory.add(r)) player.drop(r, false);
+        }
+        player.level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        return true;
     }
 }

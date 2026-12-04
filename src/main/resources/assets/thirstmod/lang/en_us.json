@@ -22,6 +22,7 @@
   "gui.thirstmod.pour": "Pour in",
   "gui.thirstmod.water": "Water",
   "gui.thirstmod.sugar": "Sugar",
+  "gui.thirstmod.sugar_optional": "Sugar (optional): +1 portion",
   "gui.thirstmod.ingredient": "Drink ingredient",
   "gui.thirstmod.take": "Take drink",
   "gui.thirstmod.fill": "Take out",

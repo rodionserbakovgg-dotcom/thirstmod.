@@ -75,12 +75,14 @@ public class LargeBottleBlock extends Block {
 
     @Override
     public ActionResultType use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockRayTraceResult hit) {
-        if (!world.isClientSide && player instanceof ServerPlayerEntity) {
-            TileEntity te = world.getBlockEntity(pos);
-            if (te instanceof INamedContainerProvider) {
-                NetworkHooks.openGui((ServerPlayerEntity) player, (INamedContainerProvider) te, pos);
-            }
-        }
-        return ActionResultType.sidedSuccess(world.isClientSide);
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.isEmpty() && !LiquidUtil.isContainerItem(held)) return ActionResultType.PASS;
+        if (world.isClientSide) return ActionResultType.SUCCESS;
+        TileEntity te = world.getBlockEntity(pos);
+        if (!(te instanceof LargeBottleTile)) return ActionResultType.PASS;
+        LargeBottleTile tile = (LargeBottleTile) te;
+        if (LiquidUtil.interactHand(tile, player, hand)) return ActionResultType.SUCCESS;
+        player.displayClientMessage(tile.statusMessage(), true);
+        return ActionResultType.SUCCESS;
     }
 }

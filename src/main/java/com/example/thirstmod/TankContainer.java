@@ -28,10 +28,10 @@ public class TankContainer extends Container {
         this.tile = tile;
         this.data = data;
         this.mode = tile.getMode();
-        this.tileSlots = mode == 0 ? 2 : (mode == 2 ? 4 : 3);
+        this.tileSlots = mode == 0 ? 2 : 4;
 
-        if (mode == 2) {
-            // бочка: сверху сахар, вода, ингредиент; снизу слот, откуда набирают напиток
+        if (mode != 0) {
+            // котёл, бочка и соковыжималка: сверху сахар, вода, ингредиент; снизу слот, откуда набирают напиток
             addSlot(new SlotItemHandler(tile.inv, 0, 80, 18));   // вода
             addSlot(new SlotItemHandler(tile.inv, 1, 80, 54));   // забрать напиток
             addSlot(new SlotItemHandler(tile.inv, 2, 106, 18));  // ингредиент

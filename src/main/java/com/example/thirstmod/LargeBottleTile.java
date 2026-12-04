@@ -2,6 +2,8 @@ package com.example.thirstmod;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TranslationTextComponent;
 
 public class LargeBottleTile extends TankTileBase {
     public static final int CAPACITY = 8;
@@ -47,6 +49,12 @@ public class LargeBottleTile extends TankTileBase {
         if (units == 0) drink = null;
         changed();
         return got;
+    }
+
+    public ITextComponent statusMessage() {
+        if (units <= 0 || drink == null) return new TranslationTextComponent("message.thirstmod.tank_empty");
+        return new TranslationTextComponent("message.thirstmod.tank",
+                new TranslationTextComponent(drink.translationKey()), units, CAPACITY);
     }
 
     @Override

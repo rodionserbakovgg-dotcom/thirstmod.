@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/glass",
-    "glass": "minecraft:block/glass",
+    "particle": "thirstmod:block/clear_glass",
+    "glass": "thirstmod:block/clear_glass",
+    "cork": "minecraft:block/oak_planks",
     "liquid": "minecraft:block/water_still"
   },
   "elements": [
@@ -127,14 +128,46 @@
     },
     {
       "from": [
-        1.5,
-        0.5,
-        1.5
+        5.5,
+        14.5,
+        5.5
       ],
       "to": [
-        14.5,
+        10.5,
+        16,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cork"
+        },
+        "east": {
+          "texture": "#cork"
+        },
+        "south": {
+          "texture": "#cork"
+        },
+        "west": {
+          "texture": "#cork"
+        },
+        "up": {
+          "texture": "#cork"
+        },
+        "down": {
+          "texture": "#cork"
+        }
+      }
+    },
+    {
+      "from": [
+        1.6,
+        0.5,
+        1.6
+      ],
+      "to": [
+        14.4,
         5,
-        14.5
+        14.4
       ],
       "faces": {
         "north": {

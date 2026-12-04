@@ -38,7 +38,7 @@ public class StationTile extends TankTileBase {
     @Override
     protected boolean isSlotValid(int slot, ItemStack stack) {
         if (slot < 2) return LiquidUtil.isContainerItem(stack);
-        if (slot == 3) return getStationMode() == StationMode.BARREL && stack.getItem() == Items.SUGAR;
+        if (slot == 3) return stack.getItem() == Items.SUGAR;
         return getStationMode().recipeFor(stack) != null;
     }
 
@@ -134,11 +134,14 @@ public class StationTile extends TankTileBase {
             if (!ing.isEmpty()) {
                 DrinkType r = mode.recipeFor(ing);
                 ItemStack sugar = inv.getStackInSlot(3);
-                boolean sugarOk = mode != StationMode.BARREL || (!sugar.isEmpty() && sugar.getItem() == Items.SUGAR);
+                boolean hasSugar = !sugar.isEmpty() && sugar.getItem() == Items.SUGAR;
+                boolean sugarOk = mode != StationMode.BARREL || hasSugar;
                 if (r != null && sugarOk) {
-                    if (mode == StationMode.BARREL) {
+                    if (hasSugar) {
                         sugar.shrink(1);
                         inv.setStackInSlot(3, sugar.isEmpty() ? ItemStack.EMPTY : sugar);
+                        // в котле и соковыжималке сахар необязателен и даёт лишнюю порцию
+                        if (mode != StationMode.BARREL && units < CAPACITY) units++;
                     }
                     boolean honey = ing.getItem() == Items.HONEY_BOTTLE;
                     ing.shrink(1);

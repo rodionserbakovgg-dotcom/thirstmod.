@@ -38,6 +38,12 @@ public class FlaskItem extends Item {
         return capacity;
     }
 
+    /** Чтобы Shift+ПКМ по большой бутыли работал (переливание). */
+    @Override
+    public boolean doesSneakBypassUse(ItemStack stack, IWorldReader world, BlockPos pos, PlayerEntity player) {
+        return true;
+    }
+
     @Override
     public UseAction getUseAnimation(ItemStack stack) {
         return UseAction.DRINK;

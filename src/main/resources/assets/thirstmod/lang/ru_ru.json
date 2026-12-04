@@ -22,6 +22,7 @@
   "gui.thirstmod.pour": "Налить",
   "gui.thirstmod.water": "Вода",
   "gui.thirstmod.sugar": "Сахар",
+  "gui.thirstmod.sugar_optional": "Сахар (по желанию): +1 порция",
   "gui.thirstmod.ingredient": "Ингредиент напитка",
   "gui.thirstmod.take": "Забрать напиток",
   "gui.thirstmod.fill": "Набрать",
