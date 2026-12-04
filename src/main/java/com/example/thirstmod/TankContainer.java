@@ -28,11 +28,19 @@ public class TankContainer extends Container {
         this.tile = tile;
         this.data = data;
         this.mode = tile.getMode();
-        this.tileSlots = mode == 0 ? 2 : 3;
+        this.tileSlots = mode == 0 ? 2 : (mode == 2 ? 4 : 3);
 
-        addSlot(new SlotItemHandler(tile.inv, 0, 36, 20));
-        addSlot(new SlotItemHandler(tile.inv, 1, 124, 20));
-        if (mode != 0) addSlot(new SlotItemHandler(tile.inv, 2, 36, 48));
+        if (mode == 2) {
+            // бочка: сверху сахар, вода, ингредиент; снизу слот, откуда набирают напиток
+            addSlot(new SlotItemHandler(tile.inv, 0, 80, 18));   // вода
+            addSlot(new SlotItemHandler(tile.inv, 1, 80, 54));   // забрать напиток
+            addSlot(new SlotItemHandler(tile.inv, 2, 106, 18));  // ингредиент
+            addSlot(new SlotItemHandler(tile.inv, 3, 54, 18));   // сахар
+        } else {
+            addSlot(new SlotItemHandler(tile.inv, 0, 36, 20));
+            addSlot(new SlotItemHandler(tile.inv, 1, 124, 20));
+            if (mode != 0) addSlot(new SlotItemHandler(tile.inv, 2, 36, 48));
+        }
 
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
@@ -44,6 +52,8 @@ public class TankContainer extends Container {
         }
         addDataSlots(data);
     }
+
+    public int getTileSlots() { return tileSlots; }
 
     public DrinkType getDrink() {
         int i = data.get(0);

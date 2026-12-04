@@ -1,34 +1,28 @@
 {
   "variants": {
     "facing=north,active=false": {
-      "model": "thirstmod:block/kettle"
+      "model": "minecraft:block/cauldron"
     },
     "facing=north,active=true": {
-      "model": "thirstmod:block/kettle_active"
+      "model": "minecraft:block/cauldron_level2"
     },
     "facing=east,active=false": {
-      "model": "thirstmod:block/kettle",
-      "y": 90
+      "model": "minecraft:block/cauldron"
     },
     "facing=east,active=true": {
-      "model": "thirstmod:block/kettle_active",
-      "y": 90
+      "model": "minecraft:block/cauldron_level2"
     },
     "facing=south,active=false": {
-      "model": "thirstmod:block/kettle",
-      "y": 180
+      "model": "minecraft:block/cauldron"
     },
     "facing=south,active=true": {
-      "model": "thirstmod:block/kettle_active",
-      "y": 180
+      "model": "minecraft:block/cauldron_level2"
     },
     "facing=west,active=false": {
-      "model": "thirstmod:block/kettle",
-      "y": 270
+      "model": "minecraft:block/cauldron"
     },
     "facing=west,active=true": {
-      "model": "thirstmod:block/kettle_active",
-      "y": 270
+      "model": "minecraft:block/cauldron_level2"
     }
   }
 }

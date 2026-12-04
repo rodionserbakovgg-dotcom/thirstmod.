@@ -26,7 +26,7 @@ import javax.annotation.Nullable;
 
 public class PurifierBlock extends HorizontalBlock {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 14, 16);
 
     public PurifierBlock(AbstractBlock.Properties props) {
         super(props);

@@ -28,10 +28,9 @@ import javax.annotation.Nullable;
 public class LargeBottleBlock extends Block {
     public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, 2);
     private static final VoxelShape SHAPE = VoxelShapes.or(
-            Block.box(2, 0, 2, 14, 2, 14),
-            Block.box(3, 2, 3, 13, 10, 13),
-            Block.box(5, 10, 5, 11, 12, 11),
-            Block.box(6, 12, 6, 10, 16, 10));
+            Block.box(1, 0, 1, 15, 12, 15),
+            Block.box(2, 12, 2, 14, 13, 14),
+            Block.box(4, 13, 4, 12, 16, 12));
 
     public LargeBottleBlock(AbstractBlock.Properties props) {
         super(props);

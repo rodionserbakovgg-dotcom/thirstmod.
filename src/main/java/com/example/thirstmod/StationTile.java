@@ -25,7 +25,7 @@ public class StationTile extends TankTileBase {
     private boolean heated;
 
     public StationTile() {
-        super(ModTiles.STATION.get(), 3);
+        super(ModTiles.STATION.get(), 4);
     }
 
     public StationMode getStationMode() {
@@ -38,6 +38,7 @@ public class StationTile extends TankTileBase {
     @Override
     protected boolean isSlotValid(int slot, ItemStack stack) {
         if (slot < 2) return LiquidUtil.isContainerItem(stack);
+        if (slot == 3) return getStationMode() == StationMode.BARREL && stack.getItem() == Items.SUGAR;
         return getStationMode().recipeFor(stack) != null;
     }
 
@@ -132,7 +133,13 @@ public class StationTile extends TankTileBase {
             ItemStack ing = inv.getStackInSlot(2);
             if (!ing.isEmpty()) {
                 DrinkType r = mode.recipeFor(ing);
-                if (r != null) {
+                ItemStack sugar = inv.getStackInSlot(3);
+                boolean sugarOk = mode != StationMode.BARREL || (!sugar.isEmpty() && sugar.getItem() == Items.SUGAR);
+                if (r != null && sugarOk) {
+                    if (mode == StationMode.BARREL) {
+                        sugar.shrink(1);
+                        inv.setStackInSlot(3, sugar.isEmpty() ? ItemStack.EMPTY : sugar);
+                    }
                     boolean honey = ing.getItem() == Items.HONEY_BOTTLE;
                     ing.shrink(1);
                     inv.setStackInSlot(2, ing.isEmpty() ? ItemStack.EMPTY : ing);

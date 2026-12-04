@@ -27,8 +27,8 @@ import javax.annotation.Nullable;
 /** Котёл, бочка и соковыжималка. ПКМ открывает меню. */
 public class StationBlock extends HorizontalBlock {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
-    private static final VoxelShape KETTLE_SHAPE = Block.box(2, 0, 2, 14, 13, 14);
-    private static final VoxelShape BARREL_SHAPE = Block.box(1.75, 0, 2.75, 14.25, 14, 13.25);
+    private static final VoxelShape KETTLE_SHAPE = Block.box(0, 0, 0, 16, 16, 16);
+    private static final VoxelShape BARREL_SHAPE = Block.box(0, 0, 0, 16, 16, 16);
     private static final VoxelShape JUICER_SHAPE = Block.box(2, 0, 2, 14, 16, 14);
 
     private final StationMode mode;
