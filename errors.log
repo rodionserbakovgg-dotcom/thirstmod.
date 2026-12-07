@@ -1,0 +1,11 @@
+45:/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ClientSetup.java:27: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+48:/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/PurifierScreen.java:12: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+51:/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/TankScreen.java:15: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+54:/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ThirstOverlay.java:14: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+57:/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/network/PacketHandler.java:16: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+60:/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ModDamage.java:13: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+63:/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ModDamage.java:15: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+66:/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ThirstMod.java:16: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+69:/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ThirstMod.java:17: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+72:/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ClientDropsTooltip.java:11: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+96:BUILD SUCCESSFUL in 1m 47s

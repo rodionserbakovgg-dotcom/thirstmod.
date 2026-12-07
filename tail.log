@@ -1,0 +1,97 @@
+Downloading https://services.gradle.org/distributions/gradle-8.8-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%..............70%.............80%.............90%.............100%
+
+Welcome to Gradle 8.8!
+
+Here are the highlights of this release:
+ - Running Gradle on Java 22
+ - Configurable Gradle daemon JVM
+ - Improved IDE performance for large projects
+
+For more details see https://docs.gradle.org/8.8/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Java: 17.0.21.1, JVM: 17.0.21.1+2 (Eclipse Adoptium), Arch: amd64
+
+> Task :compileJava
+Setting up MCP environment
+Initializing steps
+Executing steps
+ > Running 'downloadManifest'
+ > Running 'downloadJson'
+ > Running 'downloadClient'
+ > Running 'downloadServer'
+ > Running 'extractServer'
+ > Running 'downloadClientMappings'
+ > Running 'mergeMappings'
+ > Running 'stripClient'
+ > Running 'stripServer'
+ > Running 'merge'
+ > Running 'listLibraries'
+ > Running 'rename'
+Stopping at requested step: /home/runner/.gradle/caches/forge_gradle/mcp_repo/de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/joined/rename/output.jar
+[15:03:11] [main/INFO]: Writing debug log file accesstransform.log
+[15:03:11] [main/INFO]: Access Transformer processor running version 8.2.14
+[15:03:11] [main/INFO]: Command line arguments [--inJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-injected.jar, --outJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar, --logFile, accesstransform.log, --atFile, /home/runner/work/thirstmod./thirstmod./mdk/build/_atJar_4/parent_at.cfg]
+[15:03:11] [main/INFO]: Reading from /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-injected.jar
+[15:03:11] [main/INFO]: Writing to /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar
+[15:03:11] [main/INFO]: Transformer file /home/runner/work/thirstmod./thirstmod./mdk/build/_atJar_4/parent_at.cfg
+[15:03:11] [main/WARN]: Found existing output jar /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar, overwriting
+[15:03:13] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar
+Creating SRG -> MCP TSRG
+/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ClientSetup.java:27: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+            ResourceLocation filled = new ResourceLocation(ThirstMod.MODID, "filled");
+                                      ^
+/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/PurifierScreen.java:12: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation BG = new ResourceLocation(ThirstMod.MODID, "textures/gui/purifier.png");
+                                               ^
+/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/TankScreen.java:15: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation BG = new ResourceLocation(ThirstMod.MODID, "textures/gui/tank_barrel.png");
+                                               ^
+/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ThirstOverlay.java:14: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation ICONS = new ResourceLocation(ThirstMod.MODID, "textures/gui/thirst_icons.png");
+                                                  ^
+/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/network/PacketHandler.java:16: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+                new ResourceLocation(ThirstMod.MODID, "main"),
+                ^
+/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ModDamage.java:13: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+            ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(ThirstMod.MODID, "thirst"));
+                                                       ^
+/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ModDamage.java:15: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+            ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(ThirstMod.MODID, "alcohol_poisoning"));
+                                                       ^
+/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ThirstMod.java:16: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+                                                ^
+/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ThirstMod.java:17: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ThirstConfig.SPEC);
+                         ^
+/home/runner/work/thirstmod./thirstmod./mdk/src/main/java/com/example/thirstmod/ClientDropsTooltip.java:11: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation ICONS = new ResourceLocation(ThirstMod.MODID, "textures/gui/thirst_icons.png");
+                                                  ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+10 warnings
+
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :downloadMcpConfig
+> Task :extractSrg
+> Task :createMcpToSrg
+> Task :reobfJar
+> Task :jarJar SKIPPED
+> Task :reobfJarJar SKIPPED
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+
+BUILD SUCCESSFUL in 1m 47s
+7 actionable tasks: 7 executed
