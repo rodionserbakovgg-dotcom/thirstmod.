@@ -1,0 +1,11 @@
+{
+  "parent": "thirstmod:block/large_bottle_0",
+  "overrides": [
+    {
+      "predicate": {
+        "thirstmod:filled": 1
+      },
+      "model": "thirstmod:block/large_bottle_2"
+    }
+  ]
+}

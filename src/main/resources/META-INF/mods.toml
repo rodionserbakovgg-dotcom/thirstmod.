@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="thirstmod"
+version="1.0.0"
+displayName="Thirst Mod"
+description='''
+Жажда, очистка воды, котёл, соковыжималка, бочка для брожения, кружки, фляги и бутылки с напитками.
+'''
+
+[[dependencies.thirstmod]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.thirstmod]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "thirstmod:item/mug"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "thirstmod:filled": 1
+      },
+      "model": "thirstmod:item/mug_filled"
+    }
+  ]
+}
