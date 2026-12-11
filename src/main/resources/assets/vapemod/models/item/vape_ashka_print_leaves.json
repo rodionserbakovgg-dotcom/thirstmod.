@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vapemod:item/ashka_body",
+    "layer1": "vapemod:item/ashka_details",
+    "layer2": "vapemod:item/ashka_window",
+    "layer3": "vapemod:item/ashka_print_leaves"
+  }
+}

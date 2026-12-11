@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vapemod:item/box_body",
+    "layer1": "vapemod:item/box_details",
+    "layer2": "vapemod:item/box_window",
+    "layer3": "vapemod:item/box_print_hearts"
+  }
+}

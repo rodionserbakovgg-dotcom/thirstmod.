@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vapemod:item/cartridge_large",
+    "layer1": "vapemod:item/cartridge_large_liquid"
+  }
+}

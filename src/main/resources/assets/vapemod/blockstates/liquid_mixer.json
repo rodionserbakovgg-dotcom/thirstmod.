@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "vapemod:block/liquid_mixer"
+    },
+    "facing=east": {
+      "model": "vapemod:block/liquid_mixer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "vapemod:block/liquid_mixer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "vapemod:block/liquid_mixer",
+      "y": 270
+    }
+  }
+}

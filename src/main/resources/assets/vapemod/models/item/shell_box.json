@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vapemod:item/box_body",
+    "layer1": "vapemod:item/box_details",
+    "layer2": "vapemod:item/box_window_dark"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "vapemod:print": 1
+      },
+      "model": "vapemod:item/shell_box_print_flames"
+    },
+    {
+      "predicate": {
+        "vapemod:print": 2
+      },
+      "model": "vapemod:item/shell_box_print_stars"
+    },
+    {
+      "predicate": {
+        "vapemod:print": 3
+      },
+      "model": "vapemod:item/shell_box_print_hearts"
+    },
+    {
+      "predicate": {
+        "vapemod:print": 4
+      },
+      "model": "vapemod:item/shell_box_print_stripes"
+    },
+    {
+      "predicate": {
+        "vapemod:print": 5
+      },
+      "model": "vapemod:item/shell_box_print_checker"
+    },
+    {
+      "predicate": {
+        "vapemod:print": 6
+      },
+      "model": "vapemod:item/shell_box_print_leaves"
+    }
+  ]
+}

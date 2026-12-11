@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vapemod:item/pod_body",
+    "layer1": "vapemod:item/pod_details",
+    "layer2": "vapemod:item/pod_window",
+    "layer3": "vapemod:item/pod_print_hearts"
+  }
+}

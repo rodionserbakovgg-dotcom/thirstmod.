@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vapemod:item/eliquid_vial",
+    "layer1": "vapemod:item/eliquid_vial_liquid",
+    "layer2": "vapemod:item/eliquid_vial_label"
+  }
+}

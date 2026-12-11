@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="MIT"
+
+[[mods]]
+modId="vapemod"
+version="${file.jarVersion}"
+displayName="Vape Mod"
+description='''
+Электронки: одноразки, ашки, поды и моды. Вкусы жижи из продуктов, станция жижи, зарядка, верстак для разборки, сборки и кастомизации.
+'''
+
+[[dependencies.vapemod]]
+    modId="forge"
+    mandatory=true
+    versionRange="[36,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.vapemod]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.16.5]"
+    ordering="NONE"
+    side="BOTH"

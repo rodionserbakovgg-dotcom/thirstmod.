@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "vapemod:block/vape_workbench"
+    },
+    "facing=east": {
+      "model": "vapemod:block/vape_workbench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "vapemod:block/vape_workbench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "vapemod:block/vape_workbench",
+      "y": 270
+    }
+  }
+}
