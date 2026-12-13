@@ -1,7 +1,6 @@
 name: Build vape mod
 on:
   push:
-    branches: [vape-1.16.5]
   workflow_dispatch:
 
 permissions:
