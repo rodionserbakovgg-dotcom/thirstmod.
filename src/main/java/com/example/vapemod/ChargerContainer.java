@@ -5,6 +5,8 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.container.Container;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.IIntArray;
 import net.minecraft.util.IntArray;
 import net.minecraftforge.items.SlotItemHandler;
@@ -14,7 +16,7 @@ public class ChargerContainer extends Container {
     private final IIntArray data;
 
     public ChargerContainer(int id, PlayerInventory inv, PacketBuffer buf) {
-        this(id, inv, (ChargerTile) inv.player.level.getBlockEntity(buf.readBlockPos()), new IntArray(2));
+        this(id, inv, findTile(inv, buf.readBlockPos()), new IntArray(2));
     }
 
     public ChargerContainer(int id, PlayerInventory playerInv, ChargerTile tile, IIntArray data) {
@@ -27,6 +29,11 @@ public class ChargerContainer extends Container {
         addSlot(new SlotItemHandler(tile.inv, 3, 98, 35));
         MachineLayout.addPlayerSlots(this::addSlot, playerInv);
         addDataSlots(data);
+    }
+
+    private static ChargerTile findTile(PlayerInventory inv, BlockPos pos) {
+        TileEntity te = inv.player.level.getBlockEntity(pos);
+        return te instanceof ChargerTile ? (ChargerTile) te : new ChargerTile();
     }
 
     public int getEnergy() { return data.get(0); }

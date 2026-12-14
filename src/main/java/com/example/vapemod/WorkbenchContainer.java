@@ -5,13 +5,15 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.container.Container;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.items.SlotItemHandler;
 
 public class WorkbenchContainer extends Container {
     public final WorkbenchTile tile;
 
     public WorkbenchContainer(int id, PlayerInventory inv, PacketBuffer buf) {
-        this(id, inv, (WorkbenchTile) inv.player.level.getBlockEntity(buf.readBlockPos()));
+        this(id, inv, findTile(inv, buf.readBlockPos()));
     }
 
     public WorkbenchContainer(int id, PlayerInventory playerInv, WorkbenchTile tile) {
@@ -30,6 +32,11 @@ public class WorkbenchContainer extends Container {
         addSlot(new SlotItemHandler(tile.inv, 8, 118, 36));
         addSlot(new SlotItemHandler(tile.inv, 9, 150, 28));
         MachineLayout.addPlayerSlots(this::addSlot, playerInv);
+    }
+
+    private static WorkbenchTile findTile(PlayerInventory inv, BlockPos pos) {
+        TileEntity te = inv.player.level.getBlockEntity(pos);
+        return te instanceof WorkbenchTile ? (WorkbenchTile) te : new WorkbenchTile();
     }
 
     @Override

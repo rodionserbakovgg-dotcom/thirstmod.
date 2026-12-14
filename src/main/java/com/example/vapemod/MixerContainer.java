@@ -6,6 +6,8 @@ import net.minecraft.inventory.container.Container;
 import net.minecraft.inventory.container.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.IIntArray;
 import net.minecraft.util.IntArray;
 import net.minecraftforge.items.SlotItemHandler;
@@ -15,7 +17,7 @@ public class MixerContainer extends Container {
     private final IIntArray data;
 
     public MixerContainer(int id, PlayerInventory inv, PacketBuffer buf) {
-        this(id, inv, (MixerTile) inv.player.level.getBlockEntity(buf.readBlockPos()), new IntArray(1));
+        this(id, inv, findTile(inv, buf.readBlockPos()), new IntArray(1));
     }
 
     public MixerContainer(int id, PlayerInventory playerInv, MixerTile tile, IIntArray data) {
@@ -27,6 +29,11 @@ public class MixerContainer extends Container {
         addSlot(new SlotItemHandler(tile.inv, 2, 118, 37));
         MachineLayout.addPlayerSlots(this::addSlot, playerInv);
         addDataSlots(data);
+    }
+
+    private static MixerTile findTile(PlayerInventory inv, BlockPos pos) {
+        TileEntity te = inv.player.level.getBlockEntity(pos);
+        return te instanceof MixerTile ? (MixerTile) te : new MixerTile();
     }
 
     public int getProgress() {
