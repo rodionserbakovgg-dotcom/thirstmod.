@@ -1,6 +1,7 @@
 package com.example.vapemod;
 
 import net.minecraft.inventory.InventoryHelper;
+import net.minecraft.inventory.container.INamedContainerProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.block.BlockState;
@@ -11,7 +12,7 @@ import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraftforge.items.ItemStackHandler;
 
 /** Общая основа машин: инвентарь, сохранение, выпадение предметов. */
-public abstract class MachineTile extends TileEntity {
+public abstract class MachineTile extends TileEntity implements INamedContainerProvider {
     public final ItemStackHandler inv;
 
     protected MachineTile(TileEntityType<?> type, int slots) {
@@ -50,6 +51,7 @@ public abstract class MachineTile extends TileEntity {
         }
     }
 
+    @Override
     public ITextComponent getDisplayName() {
         return new TranslationTextComponent(getBlockState().getBlock().getDescriptionId());
     }
