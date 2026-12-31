@@ -9,6 +9,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ColorHandlerEvent;
+import net.minecraftforge.client.event.ParticleFactoryRegisterEvent;
+import net.minecraft.client.Minecraft;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -36,6 +38,13 @@ public class ClientSetup {
                         (stack, world, entity) -> (float) VapeData.print(stack));
             }
         });
+    }
+
+    @SubscribeEvent
+    public static void onParticleFactories(ParticleFactoryRegisterEvent event) {
+        Minecraft.getInstance().particleEngine.register(ModParticles.VAPOR.get(), new VaporParticle.Factory(VaporParticle.Kind.NORMAL));
+        Minecraft.getInstance().particleEngine.register(ModParticles.VAPOR_RING.get(), new VaporParticle.Factory(VaporParticle.Kind.RING));
+        Minecraft.getInstance().particleEngine.register(ModParticles.VAPOR_DOWN.get(), new VaporParticle.Factory(VaporParticle.Kind.DOWN));
     }
 
     private static Item[] toArray(List<net.minecraftforge.fml.RegistryObject<Item>> list) {

@@ -30,12 +30,12 @@
   "tooltip.vapemod.coil_power": "Койл: x%s",
   "tooltip.vapemod.no_liquid": "Жижи нет",
   "tooltip.vapemod.refillable": "Заправляется жижей",
-  "tooltip.vapemod.disposable": "Одноразовая: не заправляется",
+  "tooltip.vapemod.disposable": "Одноразка: меньше ёмкость, заправляется флаконом",
   "tooltip.vapemod.print": "Принт: %s",
   "tooltip.vapemod.tank_empty": "Пусто (ёмкость %s затяжек)",
   "tooltip.vapemod.shell_refillable": "Корпус заправляемого устройства",
   "tooltip.vapemod.shell_disposable": "Корпус одноразки: жижа запаивается внутри",
-  "tooltip.vapemod.vial_hint": "ПКМ с устройством или картриджем в другой руке: заправить",
+  "tooltip.vapemod.vial_hint": "ПКМ с устройством или картриджем в другой руке: заправить (разбирать не нужно)",
   "message.vapemod.empty": "Жижа закончилась",
   "message.vapemod.discharged": "Устройство разряжено",
   "message.vapemod.cough": "Вы закашлялись! Не затягивайтесь так часто",
@@ -80,5 +80,6 @@
   "print.vapemod.checker": "Шашечки",
   "item.vapemod.sticker_checker": "Наклейка: Шашечки",
   "print.vapemod.leaves": "Листья",
-  "item.vapemod.sticker_leaves": "Наклейка: Листья"
+  "item.vapemod.sticker_leaves": "Наклейка: Листья",
+  "tooltip.vapemod.modes": "Зажми Shift: колечки, Ctrl: дым вниз"
 }

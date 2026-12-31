@@ -100,8 +100,9 @@ public final class VapeData {
     }
 
     public static int capacity(ItemStack s) {
-        if (s.getItem() instanceof VapeItem && ((VapeItem) s.getItem()).getType().refillable) {
-            return CartridgeItem.CAPACITY[tankTier(s)];
+        if (s.getItem() instanceof VapeItem) {
+            VapeType t = ((VapeItem) s.getItem()).getType();
+            return t.refillable ? CartridgeItem.CAPACITY[tankTier(s)] : t.capacity;
         }
         return VIAL_CAPACITY;
     }

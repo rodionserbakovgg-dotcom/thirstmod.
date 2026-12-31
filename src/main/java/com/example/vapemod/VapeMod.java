@@ -18,5 +18,7 @@ public class VapeMod {
         ModTiles.TILES.register(bus);
         ModContainers.CONTAINERS.register(bus);
         ModRecipes.SERIALIZERS.register(bus);
+        ModParticles.PARTICLES.register(bus);
+        VapeNetwork.register();
     }
 }

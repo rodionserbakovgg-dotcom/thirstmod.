@@ -51,6 +51,14 @@ public class VapeItem extends Item {
     @Override
     public ActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        // флакон в другой руке: сначала заправляем устройство (без разборки), и только потом затягиваемся
+        Hand other = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
+        VialItem.Result refill = VialItem.tryRefill(player, other, hand);
+        if (refill == VialItem.Result.REFILLED) return ActionResult.sidedSuccess(stack, world.isClientSide);
+        if (refill == VialItem.Result.MIX) {
+            if (!world.isClientSide) player.displayClientMessage(new TranslationTextComponent("message.vapemod.no_mix"), true);
+            return ActionResult.fail(stack);
+        }
         if (player.getCooldowns().isOnCooldown(this)) return ActionResult.fail(stack);
         if (VapeData.flavor(stack) == null || VapeData.puffs(stack) <= 0) {
             if (!world.isClientSide) player.displayClientMessage(new TranslationTextComponent("message.vapemod.empty"), true);
@@ -60,6 +68,7 @@ public class VapeItem extends Item {
             if (!world.isClientSide) player.displayClientMessage(new TranslationTextComponent("message.vapemod.discharged"), true);
             return ActionResult.fail(stack);
         }
+        if (!world.isClientSide) ModeState.set(player.getUUID(), false);
         player.startUsingItem(hand);
         return ActionResult.consume(stack);
     }
@@ -82,14 +91,12 @@ public class VapeItem extends Item {
         player.heal(heal);
         flavor.applyExtra(player);
 
-        // пар и звук
-        Vector3d look = player.getViewVector(1.0F);
-        double x = player.getX() + look.x * 0.6D;
-        double y = player.getEyeY() - 0.1D + look.y * 0.6D;
-        double z = player.getZ() + look.z * 0.6D;
-        ((ServerWorld) world).sendParticles(ParticleTypes.CLOUD, x, y, z, 8, 0.12D, 0.06D, 0.12D, 0.015D);
+        // объёмный пар: обычный, колечки (Shift) или дым вниз (Ctrl)
+        VaporEffects.Mode mode = VaporEffects.modeOf(player);
+        VaporEffects.spawn((ServerWorld) world, player, mode);
         world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH,
-                SoundCategory.PLAYERS, 0.25F, 1.7F);
+                SoundCategory.PLAYERS, 0.25F, mode == VaporEffects.Mode.RINGS ? 2.0F : 1.7F);
+        ModeState.set(player.getUUID(), false);
 
         player.getCooldowns().addCooldown(this, VapeConfig.PUFF_COOLDOWN.get());
 
@@ -144,6 +151,7 @@ public class VapeItem extends Item {
         tooltip.add(new TranslationTextComponent("tooltip.vapemod.coil_power", CoilItem.MULT[coil]).withStyle(TextFormatting.DARK_GRAY));
         tooltip.add(new TranslationTextComponent(type.refillable ? "tooltip.vapemod.refillable" : "tooltip.vapemod.disposable")
                 .withStyle(TextFormatting.DARK_GRAY));
+        tooltip.add(new TranslationTextComponent("tooltip.vapemod.modes").withStyle(TextFormatting.DARK_GRAY));
         Print p = Print.byIndex(VapeData.print(stack));
         if (p != null) {
             tooltip.add(new TranslationTextComponent("tooltip.vapemod.print", new TranslationTextComponent(p.translationKey()))

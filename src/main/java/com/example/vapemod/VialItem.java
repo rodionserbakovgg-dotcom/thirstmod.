@@ -17,8 +17,10 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** Флакон с жижей. Правый клик, пока в другой руке заправляемое устройство или картридж, - заправляет его. */
+/** Флакон с жижей. Заправляет устройство или картридж прямо в руке, без разборки. */
 public class VialItem extends Item {
+    public enum Result { REFILLED, FULL, MIX, NONE }
+
     public VialItem(Properties props) {
         super(props);
     }
@@ -28,49 +30,68 @@ public class VialItem extends Item {
         return new ItemStack(Items.GLASS_BOTTLE);
     }
 
-    @Override
-    public ActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-        ItemStack vial = player.getItemInHand(hand);
-        ItemStack other = player.getItemInHand(hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND);
-        boolean target = (other.getItem() instanceof VapeItem && ((VapeItem) other.getItem()).getType().refillable)
-                || other.getItem() instanceof CartridgeItem;
-        if (!target) return ActionResult.pass(vial);
-        if (world.isClientSide) return ActionResult.sidedSuccess(vial, true);
+    /**
+     * Переливает жижу из флакона (в руке vialHand) в устройство или картридж (в руке targetHand).
+     * Работает с любым устройством, даже если в нём уже есть жижа того же вкуса.
+     */
+    public static Result tryRefill(PlayerEntity player, Hand vialHand, Hand targetHand) {
+        ItemStack vial = player.getItemInHand(vialHand);
+        ItemStack target = player.getItemInHand(targetHand);
+        if (!(vial.getItem() instanceof VialItem)) return Result.NONE;
+        if (!(target.getItem() instanceof VapeItem) && !(target.getItem() instanceof CartridgeItem)) return Result.NONE;
 
         Flavor vf = VapeData.flavor(vial);
         int vp = VapeData.puffs(vial);
-        if (vf == null || vp <= 0) return ActionResult.pass(vial);
+        if (vf == null || vp <= 0) return Result.NONE;
 
-        Flavor tf = VapeData.flavor(other);
-        int tp = VapeData.puffs(other);
-        int cap = other.getItem() instanceof CartridgeItem ? ((CartridgeItem) other.getItem()).capacity() : VapeData.capacity(other);
-        if (tp > 0 && tf != vf) {
-            player.displayClientMessage(new TranslationTextComponent("message.vapemod.no_mix"), true);
-            return ActionResult.fail(vial);
-        }
+        Flavor tf = VapeData.flavor(target);
+        int tp = VapeData.puffs(target);
+        int cap = target.getItem() instanceof CartridgeItem ? ((CartridgeItem) target.getItem()).capacity()
+                : VapeData.capacity(target);
+        if (tp > 0 && tf != vf) return Result.MIX;
         int moved = Math.min(cap - tp, vp);
-        if (moved <= 0) {
-            player.displayClientMessage(new TranslationTextComponent("message.vapemod.full"), true);
-            return ActionResult.fail(vial);
-        }
-        VapeData.setLiquid(other, vf, tp + moved);
-        world.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundCategory.PLAYERS, 0.8F, 1.3F);
-        if (vp - moved <= 0) {
-            ItemStack empty = new ItemStack(Items.GLASS_BOTTLE);
-            if (vial.getCount() == 1) {
-                return ActionResult.success(empty);
+        if (moved <= 0) return Result.FULL;
+
+        if (!player.level.isClientSide) {
+            VapeData.setLiquid(target, vf, tp + moved);
+            player.level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundCategory.PLAYERS, 0.8F, 1.3F);
+
+            int left = vp - moved;
+            ItemStack rest;
+            if (left <= 0) {
+                rest = new ItemStack(Items.GLASS_BOTTLE);
+            } else {
+                rest = vial.copy();
+                rest.setCount(1);
+                VapeData.setLiquid(rest, vf, left);
             }
-            vial.shrink(1);
-            if (!player.inventory.add(empty)) player.drop(empty, false);
-            return ActionResult.success(vial);
+            if (vial.getCount() == 1) {
+                player.setItemInHand(vialHand, rest);
+            } else {
+                vial.shrink(1);
+                if (!player.inventory.add(rest)) player.drop(rest, false);
+            }
         }
-        ItemStack rest = vial.copy();
-        rest.setCount(1);
-        VapeData.setLiquid(rest, vf, vp - moved);
-        if (vial.getCount() == 1) return ActionResult.success(rest);
-        vial.shrink(1);
-        if (!player.inventory.add(rest)) player.drop(rest, false);
-        return ActionResult.success(vial);
+        return Result.REFILLED;
+    }
+
+    @Override
+    public ActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
+        Hand other = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
+        Result r = tryRefill(player, hand, other);
+        ItemStack now = player.getItemInHand(hand);
+        switch (r) {
+            case REFILLED:
+                return ActionResult.sidedSuccess(now, world.isClientSide);
+            case MIX:
+                if (!world.isClientSide) player.displayClientMessage(new TranslationTextComponent("message.vapemod.no_mix"), true);
+                return ActionResult.fail(now);
+            case FULL:
+                if (!world.isClientSide) player.displayClientMessage(new TranslationTextComponent("message.vapemod.full"), true);
+                return ActionResult.fail(now);
+            default:
+                return ActionResult.pass(now);
+        }
     }
 
     @Override

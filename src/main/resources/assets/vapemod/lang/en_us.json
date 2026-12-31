@@ -30,12 +30,12 @@
   "tooltip.vapemod.coil_power": "Coil: x%s",
   "tooltip.vapemod.no_liquid": "No liquid",
   "tooltip.vapemod.refillable": "Refillable",
-  "tooltip.vapemod.disposable": "Disposable: cannot be refilled",
+  "tooltip.vapemod.disposable": "Disposable: smaller tank, refillable with a vial",
   "tooltip.vapemod.print": "Print: %s",
   "tooltip.vapemod.tank_empty": "Empty (capacity %s puffs)",
   "tooltip.vapemod.shell_refillable": "Shell of a refillable device",
   "tooltip.vapemod.shell_disposable": "Disposable shell: liquid is sealed inside",
-  "tooltip.vapemod.vial_hint": "Right-click with a device or cartridge in the other hand to refill",
+  "tooltip.vapemod.vial_hint": "Right-click with a device or cartridge in the other hand to refill (no disassembly needed)",
   "message.vapemod.empty": "Out of liquid",
   "message.vapemod.discharged": "The device is discharged",
   "message.vapemod.cough": "You coughed! Don't puff so often",
@@ -80,5 +80,6 @@
   "print.vapemod.checker": "Checker",
   "item.vapemod.sticker_checker": "Sticker: Checker",
   "print.vapemod.leaves": "Leaves",
-  "item.vapemod.sticker_leaves": "Sticker: Leaves"
+  "item.vapemod.sticker_leaves": "Sticker: Leaves",
+  "tooltip.vapemod.modes": "Hold Shift: smoke rings, Ctrl: smoke goes down"
 }
